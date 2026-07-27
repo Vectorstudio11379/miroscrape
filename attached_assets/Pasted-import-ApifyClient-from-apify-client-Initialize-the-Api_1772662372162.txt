@@ -1,0 +1,82 @@
+import { ApifyClient } from 'apify-client';
+
+// Initialize the ApifyClient with API token
+const client = new ApifyClient({
+    token: '<YOUR_API_TOKEN>',
+});
+
+// Prepare Actor input
+const input = {
+    "startUrls": [
+        {
+            "url": "https://docs.apify.com/academy/scraping-basics-javascript"
+        }
+    ],
+    "crawlerType": "playwright:adaptive",
+    "includeUrlGlobs": [],
+    "excludeUrlGlobs": [],
+    "maxCrawlDepth": 20,
+    "maxCrawlPages": 9999999,
+    "useSitemaps": false,
+    "useLlmsTxt": false,
+    "respectRobotsTxtFile": true,
+    "keepUrlFragments": false,
+    "ignoreCanonicalUrl": false,
+    "proxyConfiguration": {
+        "useApifyProxy": true
+    },
+    "initialCookies": [],
+    "customHttpHeaders": {},
+    "signHttpRequests": false,
+    "initialConcurrency": 0,
+    "maxConcurrency": 200,
+    "requestTimeoutSecs": 60,
+    "minFileDownloadSpeedKBps": 128,
+    "maxRequestRetries": 3,
+    "maxSessionRotations": 10,
+    "ignoreHttpsErrors": false,
+    "dynamicContentWaitSecs": 10,
+    "waitForSelector": "",
+    "softWaitForSelector": "",
+    "maxScrollHeightPixels": 5000,
+    "removeCookieWarnings": true,
+    "blockMedia": true,
+    "expandIframes": true,
+    "clickElementsCssSelector": "[aria-expanded=\"false\"]",
+    "pageFunction": "",
+    "keepElementsCssSelector": "",
+    "removeElementsCssSelector": `nav, footer, script, style, noscript, svg, img[src^='data:'],
+        [role="alert"],
+        [role="banner"],
+        [role="dialog"],
+        [role="alertdialog"],
+        [role="region"][aria-label*="skip" i],
+        [aria-modal="true"]`,
+    "htmlTransformer": "readableText",
+    "readableTextCharThreshold": 100,
+    "aggressivePrune": false,
+    "debugMode": false,
+    "debugLog": false,
+    "storeSkippedUrls": false,
+    "saveHtml": false,
+    "saveHtmlAsFile": false,
+    "saveMarkdown": true,
+    "saveFiles": false,
+    "saveScreenshots": false,
+    "maxResults": 9999999,
+    "clientSideMinChangePercentage": 15,
+    "renderingTypeDetectionPercentage": 10,
+    "reuseStoredDetectionResults": false
+};
+
+(async () => {
+    // Run the Actor and wait for it to finish
+    const run = await client.actor("aYG0l9s7dbB7j3gbS").call(input);
+
+    // Fetch and print Actor results from the run's dataset (if any)
+    console.log('Results from dataset');
+    const { items } = await client.dataset(run.defaultDatasetId).listItems();
+    items.forEach((item) => {
+        console.dir(item);
+    });
+})();

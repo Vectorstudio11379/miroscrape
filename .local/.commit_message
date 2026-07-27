@@ -1,0 +1,26 @@
+Fix scrape job hang in AI enrichment (Task #3)
+
+Root cause: production job froze at 74% because extractContactName's OpenAI
+call had no timeout — one hung request blocked Promise.all(enrichPromises)
+forever, silently stalling the wave between "Contact scrape" and "AI organizing".
+
+Changes:
+- contact-extractor.ts & ai-organizer.ts: OpenAI clients now use
+  timeout: 30s and maxRetries: 1.
+- scrape-worker.ts: added raceTimeout() helper (resolves with fallback on
+  timeout/rejection, never rejects, logs WATCHDOG warnings).
+  - Per-business enrichment capped at 75s inside buildBiz (falls back to
+    base business data without enrichment).
+  - Wave-level enrichment watchdog at 20 min (last resort; per-business cap
+    bounds normal waves far below this).
+  - AI organizing capped at 5 min with empty-array fallback.
+  - Race fix (from code review): enrichment results collect into a local
+    array and enrichedByZip is built once synchronously after the wait, so
+    stragglers finishing after a watchdog timeout cannot mutate saved data.
+    Dropped-business count is logged when the window is missed.
+
+Verified: two dev scrape jobs (2 ZIPs → 13 biz, 1 ZIP → 10 biz) completed
+normally with contact scrape + AI organizing running; no watchdog fires.
+
+Note: production still runs the old code — the stuck job 6528d0c8 resumes
+from checkpoint 33823 via startup recovery after the user re-publishes.

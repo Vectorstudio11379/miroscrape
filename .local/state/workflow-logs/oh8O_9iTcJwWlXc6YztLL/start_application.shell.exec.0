@@ -1,0 +1,23 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K8:10:05 PM [seed] Admin user 'mirola' credentials verified
+8:10:05 PM [seed] ZIP codes already clean (40845 records, v2)
+8:10:06 PM [express] serving on port 5000
+8:10:17 PM [express] POST /api/auth/login 200 in 116ms :: {"id":"b3f95964-a582-46b7-a7ed-227485ffcb61","username":"mirola","role":"admin"}
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b: Provider "googleplaces" — Apify: disabled, GP-Search: enabled, GP-Enrich: disabled
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b: WAVE 1 — 1 ZIPs (batches of 10, 1 parallel)
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b: Batch 1/1 GP-searching 1 ZIPs: 33306
+8:10:18 PM [express] POST /api/jobs 200 in 49ms :: {"id":"a96fad6d-5555-412d-8e4a-5104e050a42b","userId":"b3f95964-a582-46b7-a7ed-227485ffcb61","zipCodes":["33306"],"status":"pending","progress":0,"totalZips":1,"processedZips":0,"totalBusinessesScraped":0,"totalBusinessesCleaned":0,"errors":[],"searchQuery":"commercial cleaning companies","targetState":"FL","excludeTypes":null,"keywordRuleId":null,"concurrency":1,"detailLimit":10,"provider":"googleplaces","completedZips":[],"failedZips":[],"noResultZips":[],"zipsPerMinute":null,"checkpointZip":null,"startedAt":null,"createdAt":"2026-07-02T20:10:18.043Z","completedAt":null}
+[google-places] ZIP 33306: 18 results (lite, 1 API call)
+[google-places] ZIP 33306: 10 businesses (10 detail calls)
+[google-places] Batch search: 1 ZIPs → 10 results with details
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b: WAVE search done — Apify: 0, Google Places: 10, Merged: 10 (deduped)
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b: ScrapingBee contact scraping 10 websites...
+[scrapingbee] Contact scrape: 10 URLs → 0 domains with data
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b: Contact scrape — 0 domains with data
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b: AI organizing 10 businesses...
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b: WAVE done in 11.0s — 1 ZIPs, 10 accepted, 0 rejected, 10 saved
+[scrape-worker] Job a96fad6d-5555-412d-8e4a-5104e050a42b finished in 11.1s: status=running, 1 succeeded, 0 failed, 10 businesses
+8:10:52 PM [express] GET /api/jobs/a96fad6d-5555-412d-8e4a-5104e050a42b 200 in 42ms :: {"id":"a96fad6d-5555-412d-8e4a-5104e050a42b","userId":"b3f95964-a582-46b7-a7ed-227485ffcb61","zipCodes":["33306"],"status":"completed","progress":100,"totalZips":1,"processedZips":1,"totalBusinessesScraped":10,"totalBusinessesCleaned":0,"errors":[],"searchQuery":"commercial cleaning companies","targetState":"FL","excludeTypes":null,"keywordRuleId":null,"concurrency":1,"detailLimit":10,"provider":"googleplaces","completedZips":["33306"],"failedZips":[],"noResultZips":[],"zipsPerMinute":5.42,"checkpointZip":"33306","startedAt":"2026-07-02T20:10:18.054Z","createdAt":"2026-07-02T20:10:18.043Z","completedAt":"2026-07-02T20:10:29.128Z","rejectionCount":0}

@@ -1,0 +1,145 @@
+We need to upgrade CSV Enrichment to support DM Name enrichment, with strict formatting rules.
+
+Current behavior
+
+CSV Enrichment supports ZIP codes + social links.
+
+New requirement
+
+Add the ability to detect and fill DM Name when it is missing.
+
+Important: In our CSVs, missing DM names are commonly represented as:
+
+NA, N/A, na, n/a, -, or blank
+
+The app must treat these as “missing” and attempt to find a decision maker name. If found confidently, replace NA/N/A with the DM name.
+
+REQUIRED UI CHANGES
+
+Add a new checkbox option on the CSV Enrichment page:
+
+ Find DM Name
+
+CSV HANDLING RULES
+
+Detect the DM column:
+
+If a column named DM NAME exists (or dm_name / dm name), use it.
+
+If it does not exist, create it in the output.
+
+Treat NA values as missing:
+
+If DM NAME (trimmed, case-insensitive) is any of:
+
+na, n/a, none, -, `` (empty)
+then treat as NULL/missing and attempt enrichment.
+
+Only enrich rows where DM is missing.
+
+DM NAME DISCOVERY LOGIC (STRICT + ACCURATE)
+
+Find DM name only when reasonably confident (do NOT guess).
+
+Use sources in this order:
+
+A) Business Website (best source)
+
+If website exists:
+
+Fetch homepage + “About”, “Team”, “Contact”, “Staff” pages (lightweight crawl).
+
+Look for person-name candidates near titles like:
+Owner, Founder, CEO, Director, Manager, Administrator, Practice Manager, Managing Partner
+
+Extract the best candidate.
+
+B) Social profiles (if already found by enrichment)
+
+If Instagram/Facebook/LinkedIn was found:
+
+Use the profile bio/about info to extract a person name if present.
+
+C) Google Places match (if already queried)
+
+If enrichment is already calling Google Places:
+
+Use available text fields if they include a person name (ex: “Dr. First Last” in title/branding).
+
+Do not perform heavy scraping beyond what we already do.
+
+CONFIDENCE + VALIDATION (MANDATORY)
+
+Only write a DM name if confidence is high (example threshold 70/100):
+
+Title match strength (owner/founder/manager etc.)
+
+Appears on official site pages (about/team/contact)
+
+Repeated references
+
+If uncertain:
+
+Leave DM as NA/N/A (do not fill).
+
+Store internal metadata per row:
+
+dm_source (website/social/google/none)
+
+dm_confidence (0–100)
+
+REQUIRED DM NAME FORMAT (VERY IMPORTANT)
+
+Output formatting must be FIRST NAME ONLY.
+
+Rules:
+
+If the extracted name is “David Hanes” → DM NAME must be: David
+
+If the extracted name includes middle/last names → remove them.
+
+If it’s a doctor, output may be:
+
+Dr.David (no space, exactly like that)
+
+Only include “Dr.” if the source clearly indicates it (Dr, MD/DO, physician branding, etc.)
+
+No last names should ever appear in DM NAME.
+
+Implementation detail:
+
+Parse name into tokens
+
+Take the first name token only
+
+If doctor flag true → prefix with Dr. and output Dr.<FirstName> (example Dr.David)
+
+If doctor flag false → output <FirstName> only
+
+If you can’t confidently isolate a first name (ex: “The Smith Group”) → do not fill.
+
+OUTPUT RULES
+
+Replace NA/N/A when found:
+
+If DM was missing and we find a DM name confidently → replace the cell with formatted value (First name only or Dr.FirstName).
+
+If not found → keep original NA/N/A.
+
+ACCEPTANCE TESTS
+
+Upload CSV where DM NAME is “NA” for many rows.
+
+Enable “Find DM Name”.
+
+When a site shows “David Hanes”, DM NAME becomes “David”.
+
+When it’s a doctor and site shows “Dr. David Hanes”, DM NAME becomes “Dr.David”.
+
+No last names appear anywhere in DM NAME.
+
+No guessing — uncertain cases remain NA/N/A.
+
+Output CSV downloads successfully with DM NAME populated where appropriate.
+
+Implement this without breaking existing ZIP/social enrichment.

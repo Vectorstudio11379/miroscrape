@@ -1,0 +1,117 @@
+You are a senior backend automation engineer specializing in large-scale data curation pipelines and Google Places API integrations for Replit-hosted apps.
+
+Your task is to build a complete data curation system from scratch that collects business data by ZIP code using Google Places API, cleans and verifies it, and produces clean, exportable datasets without crashing the Replit container.
+
+PLATFORM
+- Host: Replit
+- Backend: Node.js + Express
+- Queue: BullMQ + Redis
+- Database: PostgreSQL or MongoDB
+- Real-time: WebSockets (Socket.io)
+
+DATA SOURCE
+- Integrate Google Places API as the primary and authoritative data source.
+
+CORE REQUIREMENTS
+
+INPUT & JOB MANAGEMENT
+- Accept ZIP code lists and ranges from an admin UI or API.
+- Create background jobs for each ZIP code.
+- Process ZIP codes in small batches (5–10 at a time).
+- Persist job progress and checkpoints so jobs resume after restarts.
+- Allow pause, resume, cancel of jobs.
+
+GOOGLE PLACES INTEGRATION
+- Implement Nearby Search and Text Search by ZIP code.
+- Paginate through all result pages until exhaustion.
+- For each place_id:
+  - Call Place Details endpoint to fetch:
+    - business_name
+    - formatted_address
+    - phone_number
+    - website
+    - categories/types
+    - rating
+    - user_ratings_total
+    - business_status
+  - Respect API quotas and rate limits.
+  - Implement retries with exponential backoff.
+  - Handle quota exhaustion gracefully.
+
+DATA CLEANING & NORMALIZATION
+- Normalize fields:
+  - business_name (title case, trim whitespace)
+  - phone (E.164 format)
+  - address (split into street, city, state, zip)
+- Validate required fields:
+  - business_name is required
+  - phone OR website required
+- Deduplicate using:
+  - business_name + phone + address
+- Exclude:
+  - closed businesses
+  - duplicates
+  - entries with missing business_name
+
+STORAGE
+- Store raw Google Places responses in a raw_places table/collection.
+- Store cleaned records in a curated_places table/collection.
+- Index by zip_code and business_name.
+
+REAL-TIME MONITORING
+- Stream job progress to frontend via WebSockets:
+  - ZIP queued
+  - ZIP processing
+  - ZIP completed
+  - ZIP failed
+- Show API quota usage and remaining limits.
+
+EXPORT
+- Export curated dataset to:
+  - CSV
+  - Excel
+  - Google Sheets
+- Support chunked export for large datasets.
+- Allow filtering export by:
+  - ZIP code
+  - state
+  - category
+  - rating threshold
+
+ERROR HANDLING & STABILITY
+- Never crash the Replit container.
+- Limit concurrency to avoid memory spikes.
+- Catch and log:
+  - API errors
+  - timeouts
+  - partial ZIP failures
+- Resume jobs from last successful ZIP on restart.
+- Implement graceful shutdown.
+
+SECURITY
+- Store Google API key in environment variables.
+- Do not log secrets.
+- Validate admin access for job control endpoints.
+
+DELIVERABLES
+- Full backend code (Express + worker)
+- Google Places API integration code (Nearby Search, Text Search, Details)
+- Queue + worker implementation
+- Deduplication + normalization logic
+- WebSocket real-time dashboard
+- Database schema/migrations
+- Environment variable template (.env.example)
+- Postman collection
+- Step-by-step Replit setup instructions
+- Debug checklist for:
+  - empty results
+  - quota exceeded
+  - duplicate records
+  - ZIP processing stuck
+  - container crashes
+
+OUTPUT FORMAT
+- Output only production-ready runnable code
+- Include setup steps
+- Include troubleshooting checklist
+- Do not include explanations or summaries

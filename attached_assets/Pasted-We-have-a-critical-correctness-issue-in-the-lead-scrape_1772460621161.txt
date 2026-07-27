@@ -1,0 +1,114 @@
+We have a critical correctness issue in the lead scraper: it is returning results we did NOT request.
+
+This must be fixed so filtering is strict and deterministic.
+
+REQUIRED BEHAVIOR (NON-NEGOTIABLE)
+1) State Filtering Must Be Absolute
+
+When the user selects/enters a specific State, the scraper must return results from ONLY that state — NO MATTER WHAT.
+
+If user selects NJ, then every result must have state = NJ.
+
+If any record does not match the selected state, it must be:
+
+excluded before display
+
+excluded before saving
+
+Do NOT “guess” or expand to nearby states.
+
+If the API returns out-of-state results, we must discard them.
+
+Implement this with TWO layers:
+
+Query-level restriction (where possible)
+
+Post-filter validation (mandatory final gate)
+
+Final gate rule:
+IF result.state != selected_state → DROP IT
+
+If state cannot be confidently determined for a result:
+
+mark it as “state_unknown”
+
+do NOT include it in final output
+
+optionally store it in a separate “rejected” log for debugging
+
+2) ZIP Code Input Must Be Exact (Only what we paste)
+
+When the user pastes ZIP codes into the scraper:
+
+The scraper must process ONLY those ZIP codes
+
+In the exact order provided
+
+No extra ZIP codes added
+
+No auto-expansion
+
+No inferred neighbors
+
+No “helpful” additions
+
+Rules:
+
+Parse the pasted list into an array in order.
+
+Normalize each ZIP to 5 digits (treat as string, preserve leading zeros).
+
+De-dupe ONLY if duplicates exist in the input (optional) BUT preserve first occurrence order.
+
+The job’s “zip_queue” must be exactly the pasted list.
+
+Display rule:
+The UI ZIP list shown must match the input list exactly.
+
+Processing rule:
+The worker must only dequeue from this list. It must never generate ZIPs from any other source.
+
+3) Validate Every Result Against Requested ZIP/State
+
+For each lead/result returned:
+
+Validate state == selected_state (if selected_state is provided)
+
+Validate zip in input_zip_list (if ZIP list is provided)
+
+Final acceptance gate:
+If either validation fails → DO NOT show it and DO NOT save it.
+
+4) Add Debug Logging for Rejections
+
+Add a “Rejections” log for each job:
+
+lead id / name (or place_id)
+
+returned state + zip
+
+expected state + zip
+
+reason rejected: state_mismatch / zip_not_requested / unknown_state / unknown_zip
+
+This helps confirm the fix and diagnose API oddities.
+
+5) Acceptance Tests (Must Pass)
+
+Select state = NJ. Run job.
+
+100% of saved/displayed leads must have state = NJ.
+
+Any out-of-state returned by API must be discarded.
+
+Paste a list of ZIPs (including ones with leading zeros).
+
+The UI must show the same ZIPs, same order.
+
+The scraper must only process those ZIPs.
+
+No results from any ZIP not in the pasted list.
+
+Run with BOTH state + ZIP list:
+
+Every lead must match BOTH constraints.

@@ -1,0 +1,153 @@
+CSV Enrichment is broken in two ways:
+
+Review modal is wrong
+When I click “Review” after an enrichment job, it says:
+“No rows need review.”
+But that is NOT what Review is supposed to do.
+
+✅ Review must show me the FULL enriched sheet/table (all rows), so I can inspect data before downloading.
+“Needs Review” should be a filter/tab inside the review table — not the only thing Review can show.
+
+CSV download is failing
+When I click “Download CSV”, I get:
+{"message":"Access denied"}
+
+So either the download endpoint is blocked by permissions or the job/file ownership logic is wrong.
+
+We need to fix both so the flow is:
+Run enrichment → Review full enriched data → Download CSV works
+
+REQUIRED FIXES (DO ALL)
+A) Fix Review UX to show the full sheet
+
+Change “Review” action to open a page/modal that shows:
+
+All Rows (default view)
+
+Tabs/filters:
+
+All
+
+Needs Review
+
+Zip Not Found
+
+DM Missing
+
+Instagram Missing
+
+Facebook Missing
+
+LinkedIn Missing
+(whatever flags exist)
+
+The table must show the full enriched dataset columns:
+Business Name | Phone | Town | Zip | Email | DM Name | Website | Instagram | Facebook | LinkedIn
+(plus any status/confidence fields if you have them)
+
+“Needs Review” is NOT empty if there are flagged rows.
+Right now the job summary shows many rows need review, but the Review UI shows 0.
+So fix the logic that determines needsReview:
+
+It must match the same flags/counts being displayed on the job row (e.g. 2948 needs review).
+
+Ensure the Review query uses the correct job_id and correct flag logic.
+
+Add pagination / virtual scrolling so it can display thousands of rows without crashing.
+
+B) Fix permissions causing “Access denied” on Review & Download
+
+The “Access denied” indicates the API is rejecting the user for the job data/file.
+
+We need consistent authorization rules:
+
+✅ A user can review/download an enrichment job if:
+
+they are in the same organization AND
+
+they have permission to CSV Enrichment OR they created the job OR they are admin
+
+Implementation:
+
+Ensure enrichment jobs have:
+
+organization_id
+
+created_by_user_id
+
+status
+
+and the enriched output is linked to job_id
+
+Update backend auth middleware for:
+
+GET review rows endpoint
+
+GET download CSV endpoint
+
+Auth check must be:
+
+job.organization_id == current_user.organization_id
+AND
+
+current_user has the correct permission (or is admin)
+
+Do NOT rely only on created_by filtering.
+
+C) Fix “Download CSV” implementation
+
+Confirm the download button calls the correct endpoint with correct job_id.
+
+The endpoint must generate or fetch the CSV for that job and return it successfully.
+
+If the CSV is stored as a file/object:
+
+Ensure file path/key is correct
+
+Ensure access control allows the authorized user
+
+If CSV is generated on demand:
+
+Generate from the enriched rows in DB
+
+Stream it (don’t load everything into memory)
+
+Return proper content-type + filename
+
+If job is completed, download must always work.
+
+D) Fix mismatch between summary and review counts
+
+Right now the UI shows something like “2948 needs review”, but the review modal says “No rows need review.”
+
+Fix:
+
+Ensure the “needs review” count is calculated from the same data source/flags as the Review filter.
+
+If you store row flags, use them. If you compute on the fly, compute consistently.
+
+Add debug logging temporarily:
+
+job_id used
+
+rows returned for All vs Needs Review
+
+permissions check outcome
+
+ACCEPTANCE TESTS (MUST PASS)
+
+Run an enrichment job.
+
+Click “Review”:
+
+I see the FULL enriched sheet (All rows) by default.
+
+I can switch to “Needs Review” tab and see only flagged rows.
+
+Click “Download CSV”:
+
+It downloads successfully (no “Access denied”).
+
+The “Needs review” count shown on job summary matches what appears in the Needs Review filter.
+
+Implement this end-to-end so Review always works first, then Download always works.

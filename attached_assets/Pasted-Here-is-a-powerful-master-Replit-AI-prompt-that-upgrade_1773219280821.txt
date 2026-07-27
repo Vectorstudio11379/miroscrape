@@ -1,0 +1,417 @@
+Here is a **powerful master Replit AI prompt** that upgrades **MiroClean into an AI-powered lead cleaning and enrichment platform**. You can paste this into **Replit AI / Cursor** to generate the system.
+
+---
+
+# MASTER PROMPT — Build AI Data Cleaning + Lead Enrichment System for MiroClean
+
+Upgrade the **MiroClean application** into a **full AI-powered lead cleaning, enrichment, and spreadsheet platform**.
+
+The system should work like a **hybrid of Google Sheets + Apollo + Clay + CSV cleaner**.
+
+After uploading a CSV file, the system should **clean, analyze, enrich, and detect duplicates automatically**, while allowing users to edit data in a spreadsheet interface.
+
+---
+
+# 1. CSV Upload System
+
+Allow users to upload:
+
+* CSV
+* Excel (.xlsx)
+
+Max file size:
+
+* 50MB
+* Up to 50,000 rows.
+
+Columns may include:
+
+* Business Name
+* Address
+* City
+* State
+* Phone
+* Email
+* Website
+* Category
+
+---
+
+# 2. AI Data Cleaning Engine
+
+Create an AI pipeline that automatically cleans datasets.
+
+### Cleaning tasks
+
+Remove:
+
+* duplicate rows
+* blank rows
+* corrupted values
+* random characters
+
+Standardize:
+
+Phone numbers
+Emails
+Business names
+Addresses
+
+Example:
+
+```
+(212) 456-7890
+2124567890
++1 212 456 7890
+```
+
+Convert all into:
+
+```
++12124567890
+```
+
+---
+
+### Email validation
+
+Detect:
+
+* invalid email syntax
+* disposable email addresses
+* duplicate emails.
+
+Mark results:
+
+| Email                                               | Status     |
+| --------------------------------------------------- | ---------- |
+| [info@company.com](mailto:info@company.com)         | valid      |
+| [hello@mailinator.com](mailto:hello@mailinator.com) | disposable |
+| test@                                               | invalid    |
+
+---
+
+# 3. Duplicate Business Detection
+
+Create a smart duplicate detection system.
+
+Check duplicates using:
+
+* Business Name similarity
+* Same phone number
+* Same address
+* Same website
+
+Use **fuzzy matching algorithm**.
+
+Libraries:
+
+* Fuse.js
+* Natural language similarity.
+
+Example duplicates:
+
+```
+Joe's Pizza
+Joes Pizza
+Joe Pizza Restaurant
+```
+
+The system should:
+
+* detect duplicates
+* group them
+* allow user to merge or delete.
+
+Add a **Duplicate Detection Panel** showing:
+
+```
+Duplicate Group 1
+Joe's Pizza
+Joes Pizza
+Joe Pizza NYC
+```
+
+---
+
+# 4. AI Email Finder
+
+If a row **does not contain an email**, attempt to find one.
+
+Use:
+
+* website scraping
+* contact page scanning
+* pattern detection.
+
+Common email patterns:
+
+```
+info@domain.com
+contact@domain.com
+hello@domain.com
+support@domain.com
+```
+
+Also scan:
+
+```
+mailto:
+```
+
+on websites.
+
+Add confidence score:
+
+| Email                                             | Confidence |
+| ------------------------------------------------- | ---------- |
+| [info@company.com](mailto:info@company.com)       | High       |
+| [contact@company.com](mailto:contact@company.com) | Medium     |
+
+---
+
+# 5. Lead Enrichment Engine
+
+For each business, enrich the lead by finding:
+
+* Website
+* Instagram
+* Facebook
+* Google Business Profile
+* LinkedIn page.
+
+Use search queries like:
+
+```
+Business Name + City + Website
+Business Name Instagram
+Business Name Facebook
+```
+
+Extract:
+
+```
+website
+instagram
+facebook
+linkedin
+google business listing
+```
+
+Example enriched data:
+
+| Business    | Website       | Instagram               | Facebook               |
+| ----------- | ------------- | ----------------------- | ---------------------- |
+| Joe's Pizza | joespizza.com | instagram.com/joespizza | facebook.com/joespizza |
+
+---
+
+# 6. AI Business Category Detection
+
+Use AI to detect the business type.
+
+Example:
+
+```
+Joe's Pizza → Restaurant
+Iron Gym → Fitness Center
+Happy Kids → Daycare
+Zen Yoga Studio → Yoga Studio
+```
+
+Create a column:
+
+```
+Business Category
+```
+
+---
+
+# 7. Spreadsheet Editor
+
+After cleaning, load the dataset into a **Google Sheets style editor**.
+
+Features:
+
+Editable cells
+Add rows
+Add columns
+Delete rows
+Rename columns
+Drag columns
+
+Keyboard shortcuts:
+
+```
+Ctrl + C
+Ctrl + V
+Ctrl + Z
+```
+
+Use:
+
+**AG Grid or Handsontable**
+
+---
+
+# 8. AI Data Tools Panel
+
+Add an AI sidebar with buttons:
+
+### Clean Data
+
+Removes duplicates and fixes formatting.
+
+### Find Emails
+
+Scans websites for missing emails.
+
+### Enrich Leads
+
+Finds social media + websites.
+
+### Detect Duplicates
+
+Shows duplicate businesses.
+
+### Validate Emails
+
+Checks email validity.
+
+---
+
+# 9. Export Options
+
+Allow exporting:
+
+CSV
+Excel
+Google Sheets.
+
+Use **SheetJS**.
+
+---
+
+# 10. Lead Scoring
+
+Add an AI lead score.
+
+Example scoring:
+
+```
++20 has website
++20 has email
++10 has Instagram
++10 has Facebook
+```
+
+Score out of:
+
+```
+100
+```
+
+Add column:
+
+```
+Lead Score
+```
+
+---
+
+# 11. Performance Optimization
+
+Support large datasets:
+
+* 50k rows
+* virtual scrolling
+* lazy loading.
+
+---
+
+# 12. Automation Workflow
+
+Full system workflow:
+
+```
+Upload CSV
+     ↓
+AI cleans dataset
+     ↓
+Duplicate detection
+     ↓
+Email finder
+     ↓
+Lead enrichment
+     ↓
+Spreadsheet editor
+     ↓
+Export clean leads
+```
+
+---
+
+# 13. Optional AI Tools
+
+Add extra features:
+
+### AI Column Generator
+
+User can type:
+
+```
+Find owner name
+Find LinkedIn
+Find decision maker
+```
+
+AI generates new columns.
+
+---
+
+# 14. Tech Stack
+
+Frontend
+
+* React
+* TailwindCSS
+* AG Grid
+
+Backend
+
+* Node.js
+* Express
+* Puppeteer (web scraping)
+
+AI
+
+* OpenAI API or Gemini API
+
+Data Processing
+
+* PapaParse
+* SheetJS
+
+---
+
+# 15. Final Goal
+
+Transform **MiroClean** into an **AI-powered lead generation and data cleaning platform** similar to:
+
+* Clay
+* Apollo
+* ZoomInfo
+
+But focused on **cleaning and enriching business leads**.
+
+---
+
+✅ If you want, I can also give you the **next-level upgrade** that turns MiroClean into a **$50k SaaS product** with:
+
+* **AI lead generation (scraping businesses automatically)**
+* **Google Maps scraping**
+* **Email campaign sending**
+* **Built-in cold email automation**
+* **CRM pipeline**
+
+This would make **MiroClean a full lead generation machine.**

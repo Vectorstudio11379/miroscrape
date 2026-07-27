@@ -1,0 +1,186 @@
+We want to add a “CSV Enrichment” feature to the lead scraper app.
+
+We have an existing CSV in this format (example file attached): /mnt/data/New Jersey - DATA SHEET - Sheet17.csv
+
+Currently our old manual format is the same as the scraper output EXCEPT we are missing:
+
+ZIP codes (we want Zip Code added right after Town)
+
+Missing social media links (Instagram, Facebook, LinkedIn)
+
+When I upload a CSV, the app should automatically enrich it.
+
+REQUIRED FEATURE: CSV UPLOAD → AUTO ENRICH → DOWNLOAD
+1) Add a new page
+
+Add a new page in the app:
+Tools → CSV Enrichment
+
+2) Upload
+
+Allow uploading a CSV file and selecting:
+
+State (required if not present in CSV, ex: NJ)
+
+Enrichment options (checkboxes):
+
+ Add/Fill Zip Codes
+
+ Find Missing Instagram
+
+ Find Missing Facebook
+
+ Find Missing LinkedIn
+
+3) Output Format Requirement
+
+After enrichment, the exported CSV must have column order:
+
+Business Name | Phone Number | Town | Zip Code | Email | DM Name | Website | Instagram | Facebook | LinkedIn
+
+Zip Code must be inserted as the column immediately after Town.
+Do not change other columns except adding LinkedIn if it doesn’t exist.
+
+Zip must be stored as a STRING and always 5 digits (preserve leading zeros).
+
+ENRICHMENT LOGIC (DO THIS CAREFULLY)
+A) ZIP CODE FILLING (HIGH ACCURACY)
+
+For each row:
+
+If Zip Code is missing/blank OR not 5 digits, attempt to fill it.
+
+Preferred approach:
+
+If address exists in the row, geocode address → postal_code.
+
+If no address:
+
+Use Google Places lookup using (Business Name + Town + State) and/or phone/website if present
+
+From the best match, extract postal code from the formatted address.
+
+Rules:
+
+Only accept a ZIP if:
+
+It is exactly 5 digits
+
+AND it matches the selected state (strict state check)
+
+If match is uncertain, leave Zip blank and mark status as “Needs Review”.
+
+B) SOCIAL MEDIA DISCOVERY (ONLY FILL IF MISSING)
+
+For Instagram/Facebook/LinkedIn:
+
+Only search if the field is blank.
+
+Order of discovery (best accuracy → worst):
+
+If Website exists:
+
+Fetch website HTML
+
+Look for outbound links that match:
+
+instagram.com/
+
+facebook.com/
+
+linkedin.com/
+
+Prefer links that look like actual profiles (not share links).
+
+If not found on website:
+
+Use Google Places “website” field (if present) and repeat step 1
+
+If still not found:
+
+Use Google Places / search query approach:
+
+“{business name} {town} {state} instagram”
+
+same for facebook/linkedin
+
+Pick the best match with strict validation:
+
+Must contain business name similarity
+
+Must be located in the correct town/state when possible
+
+Avoid directory pages and random tag pages
+
+Validation rules:
+
+Instagram must be a profile link (not /p/ post link).
+
+Facebook must be a page/profile (not sharer.php).
+
+LinkedIn must be a company page or profile associated with business.
+
+If uncertain, leave blank.
+
+C) Add “Source + Confidence”
+
+Add optional hidden/internal fields (not required in export unless we want):
+
+zip_source: (address_geocode / google_places / inferred)
+
+zip_confidence: 0–100
+
+ig_source / fb_source / li_source
+
+ig_confidence / fb_confidence / li_confidence
+
+At minimum, store this metadata internally so we can review.
+
+PERFORMANCE + STABILITY (MANDATORY)
+
+This enrichment must run as a background job (queue/worker):
+
+Upload starts job and returns job_id
+
+UI shows progress (rows processed / total)
+
+Must not block server or crash
+
+Use strict concurrency limits (ex: 5–10 at a time)
+
+Use timeouts and retries
+
+Save partial progress incrementally so a crash doesn’t lose everything
+
+UI REQUIREMENTS
+
+After job finishes:
+
+Show summary:
+
+rows processed
+zips filled
+instagram found
+facebook found
+linkedin found
+unresolved rows
+
+Provide buttons:
+
+Download enriched CSV
+
+View “Needs Review” rows
+
+ACCEPTANCE TESTS
+
+Upload the attached CSV and run enrichment.
+
+Exported CSV includes Zip Code column directly after Town.
+
+Missing Zip Codes are filled accurately and match the selected state.
+
+Missing Instagram/Facebook/LinkedIn are filled when confidently found.
+
+App does not crash on large CSVs and shows progress.
+
+Build this end-to-end.

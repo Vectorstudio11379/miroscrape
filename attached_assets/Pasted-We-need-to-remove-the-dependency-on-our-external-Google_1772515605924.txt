@@ -1,0 +1,129 @@
+We need to remove the dependency on our external Google Sheet for ZIP codes.
+
+Right now we store ZIP codes per state in a spreadsheet and copy/paste into the scraper. Instead, we need the app to contain ALL ZIP codes for ALL states so we can select them directly inside the app when creating a scrape job.
+
+REQUIRED FEATURE: “ZIP CODES” SECTION
+1) Add a new section/page
+
+Add a new page in the app navigation:
+
+Zip Codes
+
+This page is for managing and using ZIP codes inside the app.
+
+DATA MODEL (MANDATORY)
+2) Create a ZIP code table/collection
+
+Create a data structure like:
+
+ZipCode
+
+id
+
+zip (string, 5 digits, must preserve leading zeros)
+
+state (2-letter code, e.g. NJ, PA)
+
+city (optional)
+
+county (optional)
+
+created_at / updated_at
+
+Rules:
+
+zip must be stored as TEXT/STRING (never integer).
+
+unique constraint on (state, zip).
+
+POPULATE ALL ZIP CODES
+3) Add an import method to load all US ZIP codes
+
+We need a reliable way to populate all ZIP codes for all 50 states + DC.
+
+Implementation options (choose the most reliable):
+A) Add a one-time “seed” script that imports a CSV/JSON dataset of US ZIP codes into the database.
+B) Add an Admin-only upload tool in the Zip Codes section to upload a CSV and import it.
+C) If you already have a trusted dataset in the repo, seed from that.
+
+Important:
+
+After import, we must have complete coverage for each state.
+
+Preserve leading zeros (e.g., 07010, 08201).
+
+ZIP CODES UI REQUIREMENTS
+4) Zip Codes page UI
+
+Include:
+
+State selector dropdown (NJ, PA, FL, etc.)
+
+Show:
+
+total ZIPs in that state
+
+Buttons:
+
+Select All ZIPs (state)
+
+Copy Selected ZIPs (copies newline-separated list)
+
+Add Selected ZIPs to Scrape Job (preferred)
+
+Search/filter box (optional)
+
+Ability to add/remove individual ZIPs (admin only)
+
+SCRAPER INTEGRATION (MOST IMPORTANT)
+5) On the “Create Scrape Job” screen
+
+Add a new ZIP selection method:
+
+Option A (recommended): “Choose ZIPs from State”
+
+Select State
+
+Click “Load ZIPs”
+
+UI shows ZIP count
+
+Buttons:
+
+“Use All ZIPs”
+
+“Use Selected ZIPs”
+
+“Exclude some ZIPs” (optional)
+
+This should fill the job’s ZIP list automatically (no copy/paste needed)
+
+Option B: “Paste ZIPs manually”
+
+Keep manual paste as a fallback, but the main flow should be internal ZIP selection.
+
+VALIDATION / ORDER RULES
+
+The job ZIP list must be exactly what was selected (no extra ZIPs).
+
+ZIP list must remain in a deterministic order (ascending or “as selected”) — pick one and keep it consistent.
+
+Always store job ZIP list as strings.
+
+PERMISSIONS
+
+Only Admin can import/edit master ZIP datasets.
+
+Regular users can select and use ZIPs for jobs.
+
+ACCEPTANCE TESTS
+
+I can go to Zip Codes page, select NJ, and see all NJ ZIP codes.
+
+I can click “Use All ZIPs” and create a scrape job without pasting anything.
+
+ZIP codes keep leading zeros.
+
+Scraper processes only the ZIPs selected from the state list.
+
+Implement this cleanly and ensure it’s fast even for large states.

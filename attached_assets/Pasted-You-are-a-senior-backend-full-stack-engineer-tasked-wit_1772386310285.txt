@@ -1,0 +1,83 @@
+You are a senior backend/full-stack engineer tasked with building a completely new ZIP-based business data curation application from scratch. 
+
+Requirements:
+
+1. **Core Functionality**
+   - Accept a list of ZIP codes from the admin dashboard.
+   - Scrape business data per ZIP code using **Apify**.
+   - Verify and enrich each business using **Google Places API**:
+       - Ensure `business_name` matches official records.
+       - Validate address and phone number.
+       - Add metadata: website, category, rating, review_count.
+   - Deduplicate entries using `business_name + phone + address`.
+   - Normalize fields:
+       - Title case for `business_name`.
+       - Standard phone format.
+       - Remove whitespace/junk characters.
+   - Track job progress with checkpoints after each ZIP code for crash recovery.
+   - Export clean datasets to CSV, Google Sheets, or database.
+
+2. **Tech Stack**
+   - **Frontend:** React + Next.js + TailwindCSS
+       - Admin dashboard for:
+           - ZIP code input
+           - Real-time progress updates
+           - Error logs
+           - Export buttons
+   - **Backend:** Node.js + Express
+       - REST endpoints for job management.
+       - Handles Apify and Google Places integrations.
+   - **Queue & Workers:** BullMQ + Redis
+       - Batch ZIP codes (5–10 at a time).
+       - Handle retries, rate limits, and errors.
+   - **Database:** PostgreSQL or MongoDB for raw + cleaned records.
+   - **Real-time updates:** WebSockets (Socket.io).
+   - **Environment config:** .env file for API keys and settings.
+
+3. **Data Schema (Clean Output)**
+   - business_name (primary deduplication key)
+   - address
+   - city
+   - state
+   - zip_code
+   - phone
+   - website
+   - category
+   - google_verified (boolean)
+   - rating
+   - review_count
+   - notes (warnings, missing data, or issues)
+
+4. **Job Flow**
+   1. Admin submits ZIP code list.
+   2. Each ZIP enters the queue.
+   3. Worker:
+       - Scrapes raw data from Apify (including business_name).
+       - Verifies/enriches via Google Places API.
+       - Deduplicates + normalizes.
+       - Stores clean data in DB.
+       - Sends progress updates to frontend via WebSocket.
+   4. Admin exports final dataset (CSV/Google Sheets).
+
+5. **Error Handling & Stability**
+   - Batch requests to prevent memory overload.
+   - Respect Google Places API rate limits.
+   - Retry failed requests with exponential backoff.
+   - Resume from last checkpoint if app crashes.
+   - Log all errors and skipped entries.
+
+6. **Optional Enhancements**
+   - Integrate Yelp API for additional reviews/ratings.
+   - Schedule automated daily or weekly curation jobs.
+   - Multi-source enrichment (Yellow Pages, Foursquare, local directories).
+
+7. **Deliverables**
+   - Full Replit-ready code for frontend + backend + queue + workers.
+   - Working Apify and Google Places integration.
+   - Deduplication and normalization logic with business_name as primary field.
+   - Export-ready dataset in CSV/Sheets/DB.
+   - Dashboard with real-time progress.
+   - Postman collection for API testing.
+   - Setup instructions and .env template.
+
+Output only **production-ready code and instructions**. Do not explain or summarize. Include everything necessary to run this app immediately on Replit.

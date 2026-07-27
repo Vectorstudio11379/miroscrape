@@ -1,0 +1,177 @@
+We need to rebuild MiroClean UI + functionality to match the ORIGINAL MiroClean experience (like the first screenshot) with MORE customization and control.
+
+Current problem
+
+The rebuilt MiroClean UI (second screenshot) is too basic and does not provide:
+
+clean separation of flagged records by category
+
+ability to choose what to clean for before running
+
+bulk delete by flag category
+
+individual row deletion
+
+We need to revert to the original UI pattern and expand it.
+
+REQUIRED UI (MATCH ORIGINAL + IMPROVE)
+1) Main Layout (like original)
+
+At the top show summary cards:
+
+Total Rows
+
+Clean
+
+Flagged
+
+Then show filter tabs/pills with counts:
+
+All (count)
+
+Clean (count)
+
+Flagged (count)
+
+Wrong State (count)
+
+Duplicates (count)
+
+Wrong Business Type (count)
+
+These categories must be clearly separated and clickable like the original UI.
+
+2) Data Table (same feel as original)
+
+Table columns should include at minimum:
+
+Status (Clean/Flagged)
+
+Issues (chips like “Wrong State”, “Wrong Biz Type”, “Duplicate”)
+
+business_name
+
+phone
+
+town
+
+zipcode
+(keep existing columns if already present)
+
+Each row must support:
+
+Delete row (trash icon)
+
+Optional: “Unflag/Mark Clean” if needed later
+
+REQUIRED PRE-CLEAN OPTIONS (BEFORE RUNNING)
+3) “Run MiroClean” must allow selecting what to clean for
+
+Before cleaning starts, show a checkbox selector:
+
+✅ Check for:
+
+ Wrong State
+
+ Wrong Business Type
+
+ Duplicates
+
+User must be able to select one, two, or all.
+Default should be all selected.
+
+MiroClean should only compute/flag the categories selected.
+Example:
+
+If user selects only “Duplicates”, do not flag wrong state or wrong biz type.
+
+REQUIRED FLAGGING RULES (CATEGORIES)
+4) Wrong State
+
+If job is associated with a selected state (or the job name/state setting), any row not matching that state must be flagged as Wrong State.
+
+5) Wrong Business Type
+
+If job is associated with a target business type (ex: “Medical Spa”, “Daycare”), any row failing that strict business-type filter must be flagged as Wrong Business Type.
+
+6) Duplicates
+
+Define duplicate matching rules (keep current logic, but ensure it’s consistent). Common rules:
+
+Same phone OR same place_id OR same (business_name + address)
+When duplicates are detected:
+
+Keep 1 “primary” row as Clean (or “Duplicate Group Primary”)
+
+Flag the other rows as Duplicates
+
+Each flagged row must store its flag categories in a structured way (not just text).
+
+REQUIRED BULK ACTIONS (AFTER CLEANING)
+7) Bulk delete by category
+
+After the data is categorized, add bulk delete controls:
+
+“Delete all Wrong State”
+
+“Delete all Wrong Business Type”
+
+“Delete all Duplicates”
+
+“Delete all Flagged”
+
+(Optional) “Delete selected rows” for manual multi-select
+
+These should require a confirmation modal:
+
+Show how many rows will be deleted
+
+Confirm / Cancel
+
+Deletion must remove rows from DB, not just hide them.
+
+8) Individual deletion
+
+Each row must have a delete icon to delete just that row instantly (with confirm).
+
+REQUIRED CUSTOMIZATION / QUALITY
+9) Persist results
+
+Once MiroClean runs for a job:
+
+Save the cleaning output / flags so it doesn’t recalculate every page refresh.
+
+Store per-row flags as an array or enum list:
+e.g. flags: ["WRONG_STATE", "DUPLICATE"]
+
+10) Performance
+
+Cleaning should run as a background job (if needed) and not freeze UI.
+
+UI should update counts once done.
+
+ACCEPTANCE TESTS (MUST PASS)
+
+UI matches the original pattern:
+
+summary counts + category tabs with counts
+
+Before cleaning, I can choose:
+
+Wrong State only OR Wrong Biz Type only OR Duplicates only OR any combo
+
+After cleaning:
+
+Wrong State tab shows only wrong-state rows
+
+Wrong Business tab shows only wrong-biz rows
+
+Duplicates tab shows only duplicates
+
+I can bulk delete:
+
+all wrong state OR all wrong biz type OR all duplicates OR all flagged
+
+I can delete an individual row from the table.
+
+Rebuild MiroClean to match the original UI and add these controls.

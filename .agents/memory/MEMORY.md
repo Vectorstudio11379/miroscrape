@@ -1,0 +1,1 @@
+- [Scrape worker hang safeguards](scrape-worker-hangs.md) — every external call in the wave enrichment path must have an explicit timeout; a single unbounded await freezes the whole job silently.

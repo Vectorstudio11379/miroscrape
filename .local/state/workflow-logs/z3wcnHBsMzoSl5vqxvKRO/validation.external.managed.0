@@ -1,0 +1,41 @@
+VERDICT: APPROVED_WITH_COMMENTS
+The diff addresses the core hang scenario: enrichment can no longer block indefinitely on a single OpenAI call, and wave execution now has watchdog bounds with graceful fallback.
+
+Critical findings:
+- `server/services/contact-extractor.ts` and `server/services/ai-organizer.ts` now configure OpenAI clients with explicit `timeout` (30s) and `maxRetries` (1), which directly mitigates the unbounded await root cause.
+- `server/workers/scrape-worker.ts` adds a reusable `raceTimeout(...)` wrapper that resolves with fallback on timeout/failure (no throw), preventing silent stalls.
+- Per-business enrichment now time-bounds `Promise.all(enrichTasks)` at 75s before building/saving partial business data.
+- Wave-level enrichment now time-bounds `Promise.allSettled(enrichPromises)` at 20 minutes and proceeds with collected results, logging dropped stragglers.
+- AI organizer invocation is also wrapped with a 5-minute watchdog, so organizer slowness cannot freeze a wave.
+- Result collection strategy (`enrichCollected` then single map-build pass) correctly avoids mutating persisted wave data from late promise completions.
+
+Security: none observed (no new authz, secrets handling, or dangerous sink regression introduced).
+
+CommentVERDICT: APPROVED_WITH_COMMENTS
+s / residual risk (non-blocking):
+1) The timeout races do not cancel in-flight operations; late tasks may continue running in background and consume resources briefly. This is acceThe diff addresses the core hang scenario: enrichment can no longer block indefinitely on a single OpenAI call, and wave execution now has watchdog bounds with graceful fallback.
+ptable for correctness, but monitor worker load under large w
+aves.
+2) Step 3 (“verify recovery in deCritical findings:
+v / stuck job resumes from checkpoint”) is not evidenced in this - `server/services/contact-extractor.ts` and `server/services/ai-organizer.ts` now configure OpenAI clients with explicit `timeout` (30s) and `maxRetries` (1), which directly mitigates the unbounded await root cause.
+diff. This is operational validation rather than a code blocker, but should be - `server/workers/scrape-worker.ts` adds a reusable `raceTimeout(...)` wrapper that resolves with fallback on timeout/failure (no throw), preventing silent stalls.
+confirmed post-deploy via logs.
+
+Next actions:
+1) Post-deploy, - Per-business enrichment now time-bounds `Promise.all(enrichTasks)` at 75s before building/saving partial business data.
+run a controlled scrape and confirm watchdog warnings/progression beh- Wave-level enrichment now time-bounds `Promise.allSettled(enrichPromises)` at 20 minutes and proceeds with collected results, logging dropped stragglers.
+avior in logs (including continued wave advancement after injected slow cal- AI organizer invocation is also wrapped with a 5-minute watchdog, so organizer slowness cannot freeze a wave.
+l).
+2) Validate startup recovery by restarting with an interrupted- Result collection strategy (`enrichCollected` then single map-build pass) correctly avoids mutating persisted wave data from late promise completions.
+ processing job and confirming resume from `checkpointZ
+ip`.
+3) Add lightweight telemSecurity: none observed (no new authz, secrets handling, or dangerous sink regression introduced).
+
+Comments / residual risk (non-blocking):
+1) The timeout races do not cancel in-flight operations; late tasks may continue running in background and consume resources briefly. This is acceptable for correctness, but monitor worker load under large waves.
+2) Step 3 (“verify recovery in dev / stuck job resumes from checkpoint”) is not evidenced in this diff. This is operational validation rather than a code blocker, but should be confirmed post-deploy via logs.
+
+Next actions:
+1) Post-deploy, run a controlled scrape and confirm watchdog warnings/progression behavior in logs (including continued wave advancement after injected slow call).
+2) Validate startup recovery by restarting with an interrupted processing job and confirming resume from `checkpointZip`.
+etry counters for watchdog timeouts/dropped enrichments to detect degradation early.3) Add lightweight telemetry counters for watchdog timeouts/dropped enrichments to detect degradation early.

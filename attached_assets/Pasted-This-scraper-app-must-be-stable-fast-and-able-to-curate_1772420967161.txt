@@ -1,0 +1,184 @@
+This scraper app must be stable, fast, and able to curate leads for up to 2,000 ZIP codes in one job without crashing, freezing, or losing progress.
+
+PRIMARY GOALS
+
+Accurately curate leads for ZIP codes (including NJ ZIPs with leading zeros).
+
+Run fast (each ZIP should complete in a few seconds when possible).
+
+Support 2,000 ZIP codes per job reliably.
+
+Never crash the server or bring the app down.
+
+Never lose data if something fails mid-way.
+
+REQUIRED ARCHITECTURE (MANDATORY)
+1) Background Job System (No long-running requests)
+
+The scraper must NOT run inside a single HTTP request that stays open.
+
+Implement a job queue / worker model:
+
+API endpoint creates a job and returns job_id immediately.
+
+Worker(s) process ZIPs asynchronously in the background.
+
+UI polls job status via GET /jobs/:job_id.
+
+2) Strict Concurrency Control (No unbounded parallelism)
+
+Do NOT use Promise.all across large ZIP lists.
+
+Implement a concurrency limiter (queue/batcher) with configurable max concurrency:
+
+Default concurrency = 5
+
+Allowed range = 1–25 (admin-controlled)
+
+Add backpressure and rate limiting so Google API is not spammed.
+
+3) Incremental Persistence (Never lose progress)
+
+After EACH ZIP finishes:
+
+Save results to the database immediately.
+
+Mark ZIP as completed.
+
+Store job state in DB:
+
+total_zips
+
+completed_zips
+
+failed_zips
+
+remaining_zips
+
+started_at, updated_at
+
+status: queued/running/paused/failed/completed
+
+If the process stops at 98%, I should still have 98% saved.
+
+4) Resume + Retry (Fail-soft)
+
+If a job is interrupted (server restart, error, timeout):
+
+Job must be resumable without re-running completed ZIPs.
+
+Retry policy:
+
+Retry failed ZIP up to 2 times with exponential backoff.
+
+If still failing, mark failed and continue.
+
+5) Timeouts (Prevent hangs)
+
+Every external request must have a hard timeout (10–20 seconds).
+
+If a ZIP’s calls time out:
+
+mark ZIP failed
+
+continue job
+
+One slow ZIP must never block the entire batch.
+
+6) Memory Safety (Prevent OOM crashes)
+
+Do not store all results in RAM.
+
+Stream/process per ZIP and flush to DB.
+
+Ensure DB writes are batched responsibly (e.g., insertMany in chunks).
+
+Avoid building huge arrays in memory for 2,000 ZIPs.
+
+7) Idempotency + Deduping
+
+If the same job resumes or restarts:
+
+do not create duplicate lead rows
+
+use unique constraints or dedupe keys (zip + business_id/place_id, etc.)
+
+8) ZIP Normalization (Leading zeros)
+
+Treat ZIP codes as strings, not numbers.
+
+Normalize input: if length is 4, prefix with “0” to make 5 digits.
+
+Validate: only allow 5-digit ZIPs after normalization.
+
+REQUIRED UI/UX (SO WE CAN TRUST IT)
+Job Dashboard
+
+Create a “Scrape Jobs” page with:
+
+Job status
+
+Progress bar (% complete)
+
+Counts: completed / failed / total
+
+Estimated rate (zips/min)
+
+Buttons: Pause / Resume / Cancel
+
+Error list for failed ZIPs (downloadable)
+
+Real-time Progress
+
+Progress must come from DB state, not frontend guessing.
+
+Refreshing the page must not lose job visibility.
+
+REQUIRED OBSERVABILITY (SO WE KNOW WHY)
+
+Add structured logs per job:
+
+start/end time per ZIP
+
+API call count per ZIP
+
+errors and stack traces
+
+memory usage snapshots periodically
+
+Add a “Debug Mode” switch (admin only) to increase logging.
+
+PERFORMANCE TARGETS
+
+Must handle 2,000 ZIPs in a single job without crashing.
+
+Each ZIP should process in “a few seconds” when API allows.
+
+Concurrency should be adjustable to balance speed vs rate limits.
+
+IMPORTANT CONSTRAINTS
+
+Do NOT change the lead filtering / business logic unless it is required for correctness.
+
+The focus is: stability, scale, speed, persistence, and resume.
+
+ACCEPTANCE TESTS (MUST PASS)
+
+Run a job with 10 ZIPs → completes successfully.
+
+Run a job with 100 ZIPs → completes successfully without downtime.
+
+Run a job with 2,000 ZIPs → job completes OR fails gracefully with partial progress saved and resume available.
+
+If the server restarts mid-job → job resumes without duplicates and without redoing completed ZIPs.
+
+No scenario should make the entire app unavailable.
+
+Before implementing, confirm:
+
+Which job queue approach you will use (worker loop / queue library)
+
+How tokens/keys are handled
+
+What concurrency limits will be enforced
+Then implement and validate with the acceptance tests.

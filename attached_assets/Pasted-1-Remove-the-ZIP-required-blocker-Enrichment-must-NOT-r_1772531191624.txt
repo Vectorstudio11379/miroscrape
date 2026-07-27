@@ -1,0 +1,131 @@
+1) Remove the “ZIP required” blocker
+
+Enrichment must NOT require ZIP code to run.
+
+Rules:
+
+If user selected “Find DM / IG / FB / LinkedIn” → run those even when ZIP is missing.
+
+ZIP is optional input, not required.
+
+Only ZIP-specific steps should depend on ZIP.
+
+2) Correct job pipeline order
+
+If user selected “Fill ZIP Codes” AND also selected DM/social options, the processing order MUST be:
+
+ZIP fill step (try to fill ZIP first)
+
+Save updated row (including ZIP if found)
+
+DM + Social steps run next (using ZIP if available, but not required)
+
+If ZIP can’t be found, continue anyway with DM/social using other available identifiers (business name + town + state, website, phone).
+
+3) Make ZIP fill work when we only have (Business Name + Town + State)
+
+Right now many rows have business name + town, but no address/zip.
+
+Implement ZIP fill strategies:
+
+Strategy A (preferred): Google Places Find Place + Details
+
+For each row:
+
+Query: {business_name}, {town}, {selected_state}
+
+If phone exists, use it to boost matching.
+
+If website exists, use it to boost matching.
+
+Pick best match with strict validation:
+
+returned state must equal selected_state
+
+town/city must approximately match
+
+From result’s formatted address, extract postal code (ZIP)
+
+Save ZIP as 5-digit string
+
+Strategy B: Geocoding fallback
+
+If Places match fails:
+
+Geocode {business_name}, {town}, {state}
+
+Extract postal_code if available
+
+If still missing → leave ZIP blank and mark “zip_not_found”
+
+IMPORTANT:
+
+ZIP must be stored as string
+
+Always 5 digits, preserve leading zeros
+
+4) Decouple DM/Social enrichment from ZIP
+
+DM/Social discovery must work WITHOUT ZIP using this order:
+
+If website exists → parse site for social links + decision maker name
+
+If no website → use Places match results (website field / social if available)
+
+Optional search fallback: {business name} {town} {state} instagram/facebook/linkedin
+
+Do NOT skip a row just because zip is missing.
+
+5) Fix the “0 results” logic
+
+Right now it appears the job aborts early or filters all rows out.
+
+Change logic so the job returns:
+
+rows_processed count
+
+zips_filled count
+
+socials_found count
+
+dm_found count
+
+zip_not_found count
+
+Even if ZIP is missing, the job should still process and output results.
+
+6) Add clear row-level status + reasons
+
+For each row show:
+
+ZIP status: Filled / Missing / Not Found
+
+Social status per platform
+
+DM status
+
+If something failed, store reason:
+
+no_website
+
+no_places_match
+
+ambiguous_match
+
+timeout
+
+rate_limited
+
+7) Acceptance tests (must pass)
+
+Upload a CSV where ZIP is blank but Town + State exist.
+
+Run enrichment with Fill ZIP + DM + IG + FB + LinkedIn.
+
+ZIP fill attempts run first and populate ZIPs where possible.
+
+DM/Social enrichment runs even when ZIP remains missing.
+
+Results are not 0; we get processed outputs and an export CSV.
+
+Fix this end-to-end.

@@ -1,0 +1,32 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K8:05:55 PM [seed] Admin user 'mirola' credentials verified
+8:05:55 PM [seed] ZIP codes already clean (40845 records, v2)
+8:05:56 PM [express] serving on port 5000
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+8:06:03 PM [express] GET /api/auth/user 401 in 2ms :: {"message":"Not authenticated"}
+8:06:19 PM [express] POST /api/auth/login 200 in 176ms :: {"id":"b3f95964-a582-46b7-a7ed-227485ffcb61","username":"mirola","role":"admin"}
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010: Provider "googleplaces" — Apify: disabled, GP-Search: enabled, GP-Enrich: disabled
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010: WAVE 1 — 2 ZIPs (batches of 10, 1 parallel)
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010: Batch 1/1 GP-searching 2 ZIPs: 33301, 33304
+8:06:19 PM [express] POST /api/jobs 200 in 42ms :: {"id":"005823c9-5ba7-40a8-b60f-2057346a9010","userId":"b3f95964-a582-46b7-a7ed-227485ffcb61","zipCodes":["33301","33304"],"status":"pending","progress":0,"totalZips":2,"processedZips":0,"totalBusinessesScraped":0,"totalBusinessesCleaned":0,"errors":[],"searchQuery":"commercial cleaning companies","targetState":"FL","excludeTypes":null,"keywordRuleId":null,"concurrency":2,"detailLimit":10,"provider":"googleplaces","completedZips":[],"failedZips":[],"noResultZips":[],"zipsPerMinute":null,"checkpointZip":null,"startedAt":null,"createdAt":"2026-07-02T20:06:19.807Z","completedAt":null}
+[google-places] ZIP 33301: 18 results (lite, 1 API call)
+[google-places] ZIP 33304: 17 results (lite, 1 API call)
+[google-places] ZIP 33301: 10 businesses (10 detail calls)
+[google-places] ZIP 33304: 10 businesses (10 detail calls)
+[google-places] Batch search: 2 ZIPs → 20 results with details
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010: WAVE search done — Apify: 0, Google Places: 20, Merged: 20 (deduped)
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010: ScrapingBee contact scraping 20 websites...
+[scrapingbee] Contact scrape: 20 URLs → 0 domains with data
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010: Contact scrape — 0 domains with data
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010: AI organizing 20 businesses...
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010: WAVE done in 25.0s — 2 ZIPs, 20 accepted, 0 rejected, 20 saved
+[scrape-worker] Job 005823c9-5ba7-40a8-b60f-2057346a9010 finished in 25.0s: status=running, 2 succeeded, 0 failed, 13 businesses
+8:07:11 PM [express] GET /api/jobs/005823c9-5ba7-40a8-b60f-2057346a9010 200 in 62ms :: {"id":"005823c9-5ba7-40a8-b60f-2057346a9010","userId":"b3f95964-a582-46b7-a7ed-227485ffcb61","zipCodes":["33301","33304"],"status":"completed","progress":100,"totalZips":2,"processedZips":2,"totalBusinessesScraped":13,"totalBusinessesCleaned":0,"errors":[],"searchQuery":"commercial cleaning companies","targetState":"FL","excludeTypes":null,"keywordRuleId":null,"concurrency":2,"detailLimit":10,"provider":"googleplaces","completedZips":["33301","33304"],"failedZips":[],"noResultZips":[],"zipsPerMinute":4.79,"checkpointZip":"33304","startedAt":"2026-07-02T20:06:19.825Z","createdAt":"2026-07-02T20:06:19.807Z","completedAt":"2026-07-02T20:06:44.866Z","rejectionCount":0}
+8:07:46 PM [express] GET /api/jobs/005823c9-5ba7-40a8-b60f-2057346a9010 200 in 37ms :: {"id":"005823c9-5ba7-40a8-b60f-2057346a9010","userId":"b3f95964-a582-46b7-a7ed-227485ffcb61","zipCodes":["33301","33304"],"status":"completed","progress":100,"totalZips":2,"processedZips":2,"totalBusinessesScraped":13,"totalBusinessesCleaned":0,"errors":[],"searchQuery":"commercial cleaning companies","targetState":"FL","excludeTypes":null,"keywordRuleId":null,"concurrency":2,"detailLimit":10,"provider":"googleplaces","completedZips":["33301","33304"],"failedZips":[],"noResultZips":[],"zipsPerMinute":4.79,"checkpointZip":"33304","startedAt":"2026-07-02T20:06:19.825Z","createdAt":"2026-07-02T20:06:19.807Z","completedAt":"2026-07-02T20:06:44.866Z","rejectionCount":0}

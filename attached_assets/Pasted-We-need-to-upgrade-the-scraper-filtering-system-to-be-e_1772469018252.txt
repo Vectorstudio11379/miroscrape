@@ -1,0 +1,188 @@
+We need to upgrade the scraper filtering system to be extremely strict and configurable because similar facility types are being mixed incorrectly.
+
+Example problem:
+
+We scrape for Medical Spa
+
+We are receiving Beauty Spa / Beauty Salon results
+
+This should NEVER happen.
+
+This is a correctness requirement, not a “nice to have.”
+
+REQUIRED FEATURE: KEYWORD RULES ENGINE (ADMIN CONFIGURABLE)
+
+In addition to “Excluded Facility Types”, add a new section called:
+
+“Keyword Filters / Rules”
+
+This must be configurable in the UI (admin) and saved to DB so we can adjust without redeploying.
+
+The Keyword Rules must support 3 lists:
+
+Required Keywords (ANY)
+
+If this list is not empty, a lead must contain at least one of these keywords to be included.
+
+Keywords should be matched against:
+
+business name
+
+categories/types
+
+website domain + page title/description (if we fetch site)
+
+Google “editorial summary” / description (if available)
+
+Blocked Keywords (ANY)
+
+If a lead contains any blocked keyword, it must be rejected immediately.
+
+Optional Strong-Require Keywords (ALL)
+
+If enabled, require ALL of these keywords (used for ultra-specific lists).
+
+Also add a toggle:
+
+Match mode: “contains” (default) and “whole word” (optional)
+
+Case-insensitive match
+
+Normalize punctuation (med-spa, med spa, medspa should match)
+
+REQUIRED LOGIC: STRICT FILTER GATE (NO EXCEPTIONS)
+
+For each lead, enforce this final decision pipeline:
+
+Step 1: Facility Type Exclusion (existing)
+
+If lead type/category matches excluded facility types → reject.
+
+Step 2: Keyword Blocklist (new)
+
+If lead matches ANY blocked keyword → reject.
+
+Step 3: Keyword Allowlist (new)
+
+If Required Keywords list is not empty:
+
+lead MUST match at least one required keyword (or ALL if Strong-Require enabled)
+
+otherwise reject.
+
+Step 4: Final Validation
+
+Only approved leads are displayed and saved.
+
+IMPORTANT:
+This filtering must happen BOTH:
+
+before displaying results
+
+before saving to DB
+So rejected leads never appear in UI and never pollute the dataset.
+
+MEDICAL SPA SPECIFIC RULE (DEFAULT TEMPLATE WE CAN APPLY)
+
+Add a prebuilt “Medical Spa” template we can load with 1 click:
+
+Required Keywords (ANY) examples:
+
+medical spa
+
+med spa
+
+medspa
+
+aesthetics / aesthetic
+
+botox
+
+filler / fillers
+
+injectables
+
+dysport / xeomin
+
+microneedling
+
+laser
+
+hydrafacial
+
+coolsculpting
+
+morpheus8
+
+nurse injector / injector
+
+dermatology
+
+plastic surgery
+
+Blocked Keywords (ANY) examples:
+
+beauty spa
+
+beauty salon
+
+hair salon
+
+nail salon
+
+barber
+
+lashes
+
+brows
+
+waxing
+
+braids
+
+weave
+
+wig
+
+hair
+
+stylist
+
+RULE:
+If we are scraping “Medical Spa”, results like “beauty spa / beauty salon” must be blocked by default and should never appear.
+
+UI REQUIREMENTS
+
+Add a “Keyword Filters / Rules” panel on the scraper settings page:
+
+Required Keywords box (multi-line / comma separated)
+
+Blocked Keywords box (multi-line / comma separated)
+
+Strong-Require Keywords (ALL) box (optional)
+
+Toggles for match behavior
+
+Add a “Preview Filter” button:
+
+shows why a sample lead was accepted or rejected
+
+Add “Rejected Leads” logging per job:
+
+lead name
+
+matched blocked keyword OR missing required keyword OR excluded facility type
+
+so we can audit and trust the system
+
+ACCEPTANCE TESTS (MUST PASS)
+
+Run scraper with Facility Type = Medical Spa and default template enabled:
+
+0 “beauty spa” and 0 “beauty salon” results should appear.
+
+If a lead is rejected, it should appear only in “Rejected Leads” with reason.
+
+Changing keyword rules in UI should apply immediately to new jobs without redeploying.
+
+Do not weaken this logic. The goal is strict matching and clean datasets.
